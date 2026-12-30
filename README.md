@@ -3,9 +3,11 @@
 
 ## Overview
 
-This repository contains the Python implementation of a hybrid mechanistic and Physics-Informed Neural Network (PINN) framework developed for dengue forecasting in the Colombo Municipal Council (CMC) area, Sri Lanka.
+This repository contains the Python implementation of a hybrid mechanistic and Physics-Informed Neural Network (PINN) framework developed for dengue forecasting in urban environments.
 
-The proposed framework integrates temporal reconstruction of weekly dengue observations, adaptive climatic lag selection, feature engineering, and physics-informed neural network modelling to generate four-week-ahead dengue forecasts.
+The proposed framework has been applied to two study areas: **Colombo Municipal Council (CMC), Sri Lanka, and Jakarta, Indonesia**.
+
+The framework integrates temporal reconstruction of weekly dengue observations, frequency-domain analysis, wavelet-based time-frequency analysis, adaptive climatic lag selection, feature engineering, and physics-informed neural network modelling to generate four-week-ahead dengue forecasts.
 
 The implementation is provided to support the reproducibility, transparency, and further development of the research findings.
 
@@ -27,6 +29,8 @@ The overall modelling workflow consists of the following stages:
 |---|---|---|
 | Data cleaning | `create.py` | Data cleaning and standardization |
 | Temporal reconstruction | `Weekly dengue cases convert into daily cases.py` | `weekly_to_daily_hybrid()` |
+| Frequency-domain analysis | FFT analysis | Identification of dominant periodicities |
+| Time-frequency analysis | Wavelet analysis | Wavelet power spectrum, cross-wavelet transform, and wavelet coherence |
 | Adaptive lag selection | `cmc_pinn_model.py` | `DynamicLagOptimizer` |
 | Feature construction | `cmc_pinn_model.py` | `AdaptiveLagFeatureCreator`, `prepare_data()` |
 | Model training and evaluation | `cmc_pinn_model.py` | `DenguePINNWithAdaptiveLags`, `AdaptivePhysicsLoss`, `train_model()` |
@@ -34,7 +38,7 @@ The overall modelling workflow consists of the following stages:
 
 ## Methodology
 
-The proposed framework consists of five main components.
+The proposed framework consists of the following main components.
 
 ### 1. Data Preparation
 
@@ -53,7 +57,58 @@ The reconstruction method combines:
 
 **Important:** The reconstructed daily dengue values are model-derived estimates and should not be interpreted as independently observed daily dengue cases.
 
-### 3. Adaptive Climatic Lag Selection
+### 3. Frequency-Domain and Time-Frequency Analysis (FFT and Wavelet Analysis)
+
+Before developing the forecasting model, frequency-domain and time-frequency analyses are performed to investigate the seasonal periodicities and temporal relationships between dengue incidence and climatic variables.
+
+Two complementary analytical approaches are incorporated.
+
+#### 3.1 Fast Fourier Transform (FFT) Analysis
+
+Fast Fourier Transform (FFT) is employed to identify the dominant periodic patterns in dengue incidence and climatic variables, including rainfall, temperature, and humidity.
+
+The analysis examines the frequency characteristics of each time series and identifies the dominant seasonal cycles over the observation period.
+
+The FFT analysis provides an overall understanding of the periodic behaviour of dengue incidence and climatic variables and helps characterize the seasonal patterns associated with the two study areas.
+
+#### 3.2 Wavelet Analysis
+
+Wavelet analysis is employed to investigate the temporal variation of periodic patterns and climate–dengue relationships.
+
+Unlike FFT, which provides an overall representation of dominant periodicities, wavelet analysis captures localized variations in both time and frequency domains.
+
+The analysis incorporates:
+
+- **Wavelet Power Spectrum:** Examines the temporal evolution of periodic patterns in dengue incidence and climatic variables.
+- **Cross-Wavelet Transform:** Investigates the common time-frequency structures and associations between dengue incidence and climatic variables.
+- **Wavelet Coherence Analysis:** Examines the strength and temporal variation of climate–dengue relationships and identifies the corresponding lead–lag patterns.
+
+The Morlet wavelet is used to examine the time-frequency characteristics of the epidemiological and climatic time series.
+
+#### 3.3 Integration with Adaptive Climatic Lag Selection
+
+The findings from FFT and wavelet analyses provide the basis for identifying seasonal characteristics and time-varying climatic relationships in the two study areas.
+
+The dominant periodicities identified through FFT and wavelet power spectrum analysis help characterize the seasonal behaviour of dengue incidence and climatic variables.
+
+Furthermore, wavelet coherence analysis provides information about the temporal lead–lag relationships between climatic variables and dengue incidence.
+
+These findings are used to inform the candidate climatic lag structure incorporated into the adaptive lag-selection procedure.
+
+The `DynamicLagOptimizer` subsequently identifies time-varying climatic lags using historical information available at each forecasting origin. The selected climatic features are then incorporated into the PINN framework for dengue forecasting.
+
+#### 3.4 Cross-City Seasonal Characteristics
+
+The frequency-domain and wavelet analyses reveal differences in the seasonal characteristics of the two study areas.
+
+- **Colombo (CMC), Sri Lanka:** Dengue incidence and rainfall exhibit prominent semi-annual periodicity, while temperature and humidity demonstrate stronger annual periodicity, with additional semi-annual components.
+- **Jakarta, Indonesia:** Dengue incidence, rainfall, and humidity exhibit prominent annual periodicity, whereas temperature shows stronger semi-annual periodicity alongside annual variability.
+
+These differences reflect the contrasting seasonal and climatic characteristics of the two study areas and highlight the importance of investigating location-specific climatic relationships when developing dengue forecasting models.
+
+The FFT and wavelet analyses therefore provide an important analytical foundation for adaptive climatic lag selection and subsequent physics-informed neural network modelling.
+
+### 4. Adaptive Climatic Lag Selection
 
 The framework incorporates an adaptive climatic lag selection mechanism to identify time-varying relationships between dengue incidence and climatic variables, including:
 
@@ -63,7 +118,11 @@ The framework incorporates an adaptive climatic lag selection mechanism to ident
 
 The adaptive lag mechanism is designed to capture changes in the temporal relationships between climatic conditions and dengue incidence rather than relying exclusively on predefined fixed lag periods.
 
-### 4. Physics-Informed Neural Network Modelling
+The `DynamicLagOptimizer` class is responsible for identifying relevant climatic lag structures using historical information.
+
+The selected lagged climatic variables are subsequently incorporated into the feature construction process for PINN modelling.
+
+### 5. Physics-Informed Neural Network Modelling
 
 The PINN framework integrates data-driven learning with mechanistic epidemiological information through an SIR-type modelling structure and physics-informed constraints.
 
@@ -77,7 +136,7 @@ The model incorporates the following components:
 
 The integration of these components aims to improve the model's ability to represent dengue transmission dynamics and generate reliable forecasts.
 
-### 5. Forecasting and Performance Evaluation
+### 6. Forecasting and Performance Evaluation
 
 The trained model generates four-week-ahead (28-day) dengue forecasts.
 
@@ -148,24 +207,25 @@ The principal model settings are defined within the corresponding Python scripts
 
 | Parameter | Description |
 |---|---|
-| Study area | Colombo Municipal Council (CMC), Sri Lanka |
+| Study areas | Colombo Municipal Council (CMC), Sri Lanka, and Jakarta, Indonesia |
 | Study period | 2008–2024 |
 | Forecast horizon | 28 days (4 weeks) |
 | Dengue data frequency | Weekly observations, reconstructed into daily estimates |
 | Climatic variables | Temperature, relative humidity, and rainfall |
 | Temporal reconstruction | Hybrid PCHIP-based approach |
-| Epidemiological framework | IR-type mechanistic structure |
+| Frequency analysis | FFT and wavelet analysis |
+| Epidemiological framework | SIR-type mechanistic structure |
 | Forecasting framework | Physics-Informed Neural Network (PINN) |
 | Evaluation metrics | RMSE, MAE and R²|
 | COVID-19 exclusion | Defined using `COVID_START` and `COVID_END` |
 
 The training-testing configuration, forecast horizon (`FORECAST_HORIZON = 28`), COVID-19 exclusion window (`COVID_START` and `COVID_END`), and other model parameters can be modified within the corresponding scripts.
 
-
-
 ## Framework Adaptability and Cross-City Application
 
-The proposed framework has been applied to two urban study areas: **Colombo Municipal Council (CMC), Sri Lanka, and Jakarta, Indonesia**. Although the overall modelling pipeline and methodological structure remain consistent across both study areas, certain model components are city- and context-specific and require recalibration when transferring the framework to a different geographical setting.
+The proposed framework has been applied to two urban study areas: **Colombo Municipal Council (CMC), Sri Lanka, and Jakarta, Indonesia**.
+
+Although the overall modelling pipeline and methodological structure remain consistent across both study areas, certain model components are city- and context-specific and require recalibration when transferring the framework to a different geographical setting.
 
 The main components requiring local adaptation include:
 
@@ -181,7 +241,7 @@ The baseline transmission parameter, seasonal modulation, and periodic structure
 
 The COVID-19 exclusion period used for model evaluation is defined according to the local context of each study area.
 
-The exclusion dates specified in the current implementation correspond to the Colombo (CMC) study area. These dates should be reviewed and adjusted when applying the framework to Jakarta or other geographical settings to account for differences in the timing and extent of COVID-19-related disruptions.
+The exclusion dates specified in the current CMC implementation correspond to the Colombo study area. These dates should be reviewed and adjusted when applying the framework to Jakarta or other geographical settings to account for differences in the timing and extent of COVID-19-related disruptions.
 
 ### 3. Climatic Variables and Adaptive Lag Structure
 
@@ -193,12 +253,11 @@ The climatic inputs, candidate lag ranges, and resulting seasonal lag patterns s
 
 ### Cross-City Implementation
 
-The overall modelling architecture, temporal reconstruction procedure, adaptive lag selection approach, and physics-informed learning framework can be retained when applying the methodology to other urban settings.
+The overall modelling architecture, temporal reconstruction procedure, frequency-domain analysis, adaptive lag selection approach, and physics-informed learning framework can be retained when applying the methodology to other urban settings.
 
 However, city-specific epidemiological parameters, seasonal characteristics, climatic relationships, and evaluation configurations must be appropriately recalibrated to reflect local transmission dynamics.
 
 Therefore, the framework provides an adaptable modelling approach for dengue forecasting across different urban environments rather than a fixed parameter configuration intended for universal application.
-
 
 ## Reproducibility
 
@@ -230,7 +289,7 @@ Additional packages may be required depending on the functions and modules used 
 
 ## Research and Acknowledgement
 
-This repository accompanies the research on dengue forecasting using a hybrid mechanistic and Physics-Informed Neural Network framework in the Colombo Municipal Council area, Sri Lanka.
+This repository accompanies the research on dengue forecasting using a hybrid mechanistic and Physics-Informed Neural Network framework applied to Colombo Municipal Council, Sri Lanka, and Jakarta, Indonesia.
 
 The code is shared to promote research transparency, methodological reproducibility, and further development of physics-informed approaches for infectious disease forecasting.
 
