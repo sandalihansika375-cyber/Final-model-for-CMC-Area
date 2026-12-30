@@ -19,6 +19,9 @@ The repository consists of the following Python scripts:
 |---|---|
 | `create.py` | Cleans the original weekly dengue dataset, extracts year and epidemiological week information, filters records from 2008 onward, and generates a structured CSV file. |
 | `Weekly dengue cases convert into daily cases.py` | Converts weekly dengue observations into daily estimates using a hybrid reconstruction approach combining PCHIP interpolation, Gamma-distributed variation, Gaussian smoothing, and exact weekly-total preservation. |
+| `FFT Analysis.py` | Performs Fast Fourier Transform (FFT) analysis to identify the dominant periodicities and seasonal cycles in dengue incidence and climatic variables, including rainfall, temperature, and humidity. |
+| `Cross Wavelte Analysis.py` | Performs cross-wavelet transform analysis to investigate common time-frequency patterns and associations between dengue incidence and climatic variables. |
+| `Coherence Analysis.py` | Performs wavelet coherence analysis to examine the strength and temporal variation of climate–dengue relationships and identify corresponding lead–lag patterns. |
 | `cmc_pinn_model.py` | Implements the main PINN forecasting framework, including adaptive climatic lag selection, feature construction, model training, physics-informed constraints, 28-day-ahead forecasting, performance evaluation, and visualization. |
 
 ## Pipeline Components and File Map
@@ -29,8 +32,9 @@ The overall modelling workflow consists of the following stages:
 |---|---|---|
 | Data cleaning | `create.py` | Data cleaning and standardization |
 | Temporal reconstruction | `Weekly dengue cases convert into daily cases.py` | `weekly_to_daily_hybrid()` |
-| Frequency-domain analysis | FFT analysis | Identification of dominant periodicities |
-| Time-frequency analysis | Wavelet analysis | Wavelet power spectrum, cross-wavelet transform, and wavelet coherence |
+| Frequency-domain analysis | `FFT Analysis.py` | Identification of dominant periodicities |
+| Cross-wavelet analysis | `Cross Wavelte Analysis.py` | Cross-wavelet transform and common time-frequency structures |
+| Wavelet coherence analysis | `Coherence Analysis.py` | Wavelet coherence and climate–dengue lead–lag relationships |
 | Adaptive lag selection | `cmc_pinn_model.py` | `DynamicLagOptimizer` |
 | Feature construction | `cmc_pinn_model.py` | `AdaptiveLagFeatureCreator`, `prepare_data()` |
 | Model training and evaluation | `cmc_pinn_model.py` | `DenguePINNWithAdaptiveLags`, `AdaptivePhysicsLoss`, `train_model()` |
